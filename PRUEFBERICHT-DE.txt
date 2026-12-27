@@ -1,13 +1,4 @@
-TURNIERSTUDIO V8.3.2 – PRÜFBERICHT
-Automatisierte Tests (kein physischer iPad-/AirDrop-Test)
-• 22 Turniermodi/Szenarien mit stabiler Spielnummer und Prognose; 39 adaptive V8.1-Szenarien (Erweiterungen, ungerade Zahlen, alte Ergebnisse); 18 kompakte Endrunden (9–26 Mannschaften, alle beteiligten Teams).
-• Qualifikationsbeispiel 24 Teams, 6 Gruppen: 15+9 Teams korrekt auf Hauptrundengruppen verteilt.
-• Importiertes 23-Team-Testturnier: Wunschdauer 25 Minuten, Alternative 2+2 Hauptrundengruppen, 120 Spiele; Prognose passt im geprüften Zeitrahmen. Test der Phaseneinrichtung und der Freigabe.
-• Dreitägiges Schulbeispiel, 22 Teams, 4 Felder, 3 Tage: Testprognose 103 Spiele, Sonntag 15:30 inkl. Siegerehrung, 3 simulierte Ergebnisverläufe erfolgreich.
-• Spirit: Sportvorgaben (5/4 Kriterien), individuelle Auswahl, korrekte Höchstpunktzahl, Validierung, QR-Kodierung, Annahme bzw. Ablehnung am LAN-Server, Anzeige der aktiven Kriterien getestet.
-• Rollen und Sichtbarkeit, alte Einladung und Backup, stabile Nummern, Ergebnis-Konflikte, Bestätigungen und Sperren im JS-VM- und lokalen HTTP-Test geprüft.
-• Dateifreigabe: Web-Share-API und JSON-Fallback in simuliertem Browser getestet, nicht echter AirDrop-Transfer. Auf echten Schulgeräten sind Safari-/Home-Screen- und Dateifreigabe-Tests weiterhin erforderlich.
-• Prognosen heuristisch, nicht mathematisch garantiert. Phasen sequenziell. 
-
-• V8.3.1: gemeinsame Beispielauswahl in Planung und Mannschaften, beide Vorlagen, Abbrechen und vier Sprachfassungen geprüft.
-• V8.3.2: Satzfelder und Spirit-Beschriftung in beiden Rollen und vier Sprachen; feste Sätze 1–5, Best of 3/5, unzulässige Sätze abgelehnt; Badminton-Auswahl bis drei; Halbzeit leer/0/ausgefüllt/ungültig, Tabelle, Spielplan, CSV, Paketkodierung, Beleg und Konflikt; LAN-HTTP-Validierung und Sichtbarkeit geprüft. Kein realer Tablet-Layout- oder Drucktest.
+TURNIERSTUDIO V8.4 – PRÜFBERICHT
+Bestanden (JavaScript-VM): bisherige Satz/Halbzeit-Wertung, alle vier Sprachen, Spirit-Kriterien, Schulbeispiele, QR-Sammelmeldungen (15 Meldungen, Duplikate, 15 Bestätigungen), strikter Zweck der Dateiimporte (Ergebnisdatei vs. Backup), Rechte der Spielbetrieb-Ansicht.
+Neu: 21 eingebettete MP3-Clips, Auswahl der Sprache pro Ereignis, automatische Ereigniszeitleiste (gleichzeitige Signale zusammengefasst), Ein-Minuten-Warnung, Ende des Test-Countdowns, Ergebnis- und Bestätigungsimport. Alle MP3-Daten auf Dekodierbarkeit mit ffmpeg geprüft.
+Nicht getestet: echte Audioausgabe, Aussprache der neuen Zusatzansagen, Browser im Vordergrund/Hintergrund, Bildschirm sperren, reale iPads, Lenovo/WLAN und AirDrop. Chromium-Installation in dieser Umgebung nicht ausführbar. Vor Ort testen. Keine originalen geschützten Musikausschnitte; keine zusätzliche englische Spaß-Sprachaufnahme. CSV/PDF alter Layouts unverändert.

@@ -1,4 +1,7 @@
-TURNIERSTUDIO V8.3.2 | Regenthal
+TURNIERSTUDIO V8.4 | Regenthal
+NEU IN V8.4 – TURNIERUHR UND ERGEBNISIMPORT
+Die Turnieruhr befindet sich in der Leitungsansicht. Testlauf, manueller Countdown und Systemzeit nach Spielplan; Sprache und Ton separat für Beginn, Vorwarnung und Ende. Offline-Aufnahmen, Signalvorschau und eigene kurze Audiodateien. Bildschirm wach halten und Ton vor Ort testen. Unter Übertragung Ergebnis-/Bestätigungsdatei importieren wählen, nicht Datensicherung wiederherstellen. Details in Ergaenzung-V8.4.txt.
+
 ================================
 Zwei Programme: Leitung und Spielbetrieb
 Deutsch / Português (BR) / Français / English (GB)
