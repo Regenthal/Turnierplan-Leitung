@@ -3,24 +3,26 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#093e34"><title>Turnierstudio · Direktverbindung</title>
-<link rel="manifest" href="./manifest.webmanifest?v=02">
-<link rel="stylesheet" href="./style.css?v=02">
-<script defer src="./qr.js?v=02"></script><script defer src="./qr-reader.js?v=02"></script><script defer src="./app.js?v=02"></script>
+<link rel="manifest" href="./manifest.webmanifest?v=03">
+<link rel="stylesheet" href="./style.css?v=03">
+<script defer src="./qr.js?v=03"></script><script defer src="./qr-reader.js?v=03"></script><script defer src="./app.js?v=03"></script>
 </head>
 <body>
-<header><div class="brand"><img src="./logo.png" alt=""><div><b>Turnierstudio</b><small>WebRTC-Verbindungstest · 0.2</small></div></div><div id="offline" class="offline">Offline-Speicher wird geprüft …</div></header>
+<header><div class="brand"><img src="./logo.png" alt=""><div><b>Turnierstudio</b><small>WebRTC-Verbindungstest · 0.3</small></div></div><div id="offline" class="offline">Offline-Speicher wird geprüft …</div></header>
 <main>
 <h1>Direktverbindung testen</h1>
-<p class="intro">Zwei Geräte im selben WLAN. Kein Turnierserver, keine Cloud, keine echten Turnierdaten.</p>
+<p class="intro">Eine Leitung und bis zu neun Spielfelder im selben WLAN. Kein Turnierserver, keine Cloud, keine echten Turnierdaten.</p>
 <section class="card" id="roles">
 <h2>1. Gerät auswählen</h2>
-<div class="roles"><button id="lead" class="primary"><b>Leitung</b><span>Gerät 1 · Ergebnisse empfangen</span></button><button id="field"><b>Spielfeld</b><span>Gerät 2 · Ergebnisse senden</span></button></div>
-<p id="storageStart" class="hint" role="status">Lokale Datensicherung wird geprüft …</p><p class="hint">Zuerst auf einem Gerät „Leitung“, danach auf dem zweiten „Spielfeld“ wählen.</p>
+<div class="roles"><button id="lead" class="primary"><b>Leitung</b><span>Gerät 1 · Ergebnisse empfangen</span></button><button id="field"><b>Spielfeld</b><span>Ergebnisse senden</span></button></div>
+<p id="storageStart" class="hint" role="status">Lokale Datensicherung wird geprüft …</p><p class="hint">Zuerst auf einem Gerät „Leitung“, danach je Feld „Spielfeld“ wählen.</p>
 <div class="actions"><button id="prepareCamera" class="small">Kamerafreigabe vorab prüfen (optional)</button></div><p id="cameraCheck" class="hint" role="status"></p>
 </section>
 <section class="card" id="status" hidden>
 <div class="statusline"><span id="state" class="badge">Nicht verbunden</span><button id="reset" class="small">Neu koppeln</button></div>
-<h2 id="roleTitle"></h2><p id="statusText" role="status" aria-live="polite"></p>
+<h2 id="roleTitle"></h2>
+<div id="fieldList" hidden><div id="fieldGrid"></div><button id="addField" class="primary">Weiteres Spielfeld koppeln</button></div>
+<button id="recover" class="primary" hidden>Erneut verbinden</button><p id="statusText" role="status" aria-live="polite"></p>
 <div class="connection-tools"><label class="check"><input type="checkbox" id="keepAwake"> Bildschirm wach halten</label><span id="wakeStatus" class="hint"></span></div><p id="storageStatus" class="hint" role="status"></p><p id="sessionStatus" class="hint"></p><div class="stats"><div><small>Gesendet</small><strong id="sent">0</strong></div><div><small>Empfangen</small><strong id="received">0</strong></div><div><small>Bestätigt</small><strong id="confirmed">0</strong></div><div><small>Ausstehend</small><strong id="pending">0</strong></div></div>
 <p id="resultNotice" class="notice" role="status" hidden></p><p id="dupStatus" class="hint"></p></section>
 <section class="card" id="pairing" hidden>
@@ -29,7 +31,7 @@
 <div id="outgoing" hidden>
 <h3 id="outgoingTitle"></h3>
 <p class="hint centered-text">Bei Scanproblemen das Tablet hochkant halten.</p><div id="qrBox" class="qrbox"><canvas id="qr" role="img" aria-label="Kopplungs-QR-Code"></canvas></div>
-<div class="actions centered" id="qrNavigation"><button id="prev" class="small">Zurück</button><b id="qrCount"></b><button id="next" class="small">Weiter</button></div><div class="actions centered" id="qrAutoRow"><label class="check"><input type="checkbox" id="qrAuto"> QR-Teile automatisch wechseln (3 s)</label></div>
+<div class="actions centered" id="qrNavigation"><button id="prev" class="small">Zurück</button><b id="qrCount"></b><button id="next" class="small">Weiter</button></div><div class="actions centered" id="qrAutoRow"><label class="check"><input type="checkbox" id="qrAuto" checked> QR-Teile automatisch wechseln (3 s)</label></div>
 <div class="actions"><button id="share" class="secondary">Teilen / AirDrop</button><button id="download" class="secondary">Datei speichern</button><button id="copy" class="secondary">Code kopieren</button></div>
 </div>
 <div id="incoming" class="incoming" hidden>
@@ -48,8 +50,8 @@
 <p class="hint">Neue Testmeldungen werden vor dem Senden lokal gespeichert. Sie bleiben bei Unterbrechung, Seitenaktualisierung und erneuter Kopplung erhalten, soweit der Browser den Speicher behält.</p>
 </div>
 <div id="receivePanel" hidden><p>Ergebnisse werden zuerst lokal gespeichert und anschließend automatisch bestätigt. Erneut gesendete Ergebnisse werden nicht doppelt übernommen.</p></div>
-<div class="tablewrap"><table><thead><tr><th>Spiel</th><th>Ergebnis</th><th>Status</th></tr></thead><tbody id="results"><tr><td colspan="3">Noch keine Test-Ergebnisse</td></tr></tbody></table></div>
-<div class="actions"><button id="ping">Verbindung prüfen (Ping)</button></div><p id="pingResult" class="hint" role="status"></p>
+<div class="tablewrap"><table><thead><tr><th>Feld · Spiel</th><th>Ergebnis</th><th>Status</th></tr></thead><tbody id="results"><tr><td colspan="3">Noch keine Test-Ergebnisse</td></tr></tbody></table></div>
+<div class="actions"><button id="ping">Aktuelles Feld prüfen (Ping)</button></div><p id="pingResult" class="hint" role="status"></p>
 </section>
 <section class="card" id="diagnostics">
 <h2>Technische Prüfung</h2>
@@ -57,7 +59,7 @@
 <details><summary>Testprotokoll</summary><pre id="eventLog">Startbereit.</pre></details>
 <div class="actions"><button id="report" class="secondary">Testprotokoll kopieren</button><button id="reportFile" class="secondary">Testprotokoll speichern</button></div><div class="actions"><button id="clearTest" class="danger">Neuen Test beginnen / Testdaten löschen</button></div>
 </section>
-<details class="card"><summary>So testest du ohne Internet</summary><ol><li>Diese Seite zuerst auf beiden Geräten online öffnen. Warte auf „Offline bereit“.</li><li>Beide Geräte mit demselben WLAN verbinden. Internetzugang ist für den Datenaustausch nicht vorgesehen.</li><li>Für einen Offline-Test WLAN ohne Internetzugang benutzen. Flugmodus mit wieder eingeschaltetem WLAN allein beweist nicht, dass kein Internet verfügbar ist.</li><li>Seite auf beiden Geräten öffnen, dann koppeln und Test-Ergebnisse schicken.</li><li>Zum Schluss kurz WLAN oder Bildschirm ausschalten und wieder aktivieren. Wenn die Verbindung nicht zurückkommt, auf beiden Geräten „Neu koppeln“ wählen. Ergebnisse bleiben dabei erhalten.</li></ol><p>Keine reale Turnierverwaltung, nur ein Zwei-Geräte-Test. Die Kamera dient ausschließlich der Kopplung. Der Browser oder das Schulnetz kann Direktverbindungen verhindern.</p></details>
+<details class="card"><summary>So testest du ohne Internet</summary><ol><li>Diese Seite zuerst auf allen Geräten online öffnen. Warte auf „Offline bereit“.</li><li>Alle Geräte mit demselben WLAN verbinden. Internetzugang ist für den Datenaustausch nicht vorgesehen.</li><li>Für einen Offline-Test WLAN ohne Internetzugang benutzen. Flugmodus mit wieder eingeschaltetem WLAN allein beweist nicht, dass kein Internet verfügbar ist.</li><li>Seite auf allen Geräten öffnen, dann koppeln und Test-Ergebnisse schicken.</li><li>Zum Schluss kurz WLAN oder Bildschirm ausschalten und wieder aktivieren. Wenn die Verbindung nicht zurückkommt, auf beiden Geräten „Neu koppeln“ wählen. Ergebnisse bleiben dabei erhalten.</li></ol><p>Keine reale Turnierverwaltung, nur Test-Ergebnisse. Die Kamera dient ausschließlich der Kopplung. Der Browser oder das Schulnetz kann Direktverbindungen verhindern.</p></details>
 </main>
 <footer>Turnierstudio · separater Verbindungstest</footer>
 <dialog id="scanner"><div class="dialogtop"><h2>QR scannen</h2><button id="closeScanner" aria-label="Schließen">✕</button></div><div class="scan-square"><video id="video" playsinline muted></video><div class="scan-frame" aria-hidden="true"></div></div><p id="scanInfo" role="status">Kamera wird aktiviert …</p><p class="hint">QR-Code gerade, vollständig und innerhalb des Rahmens zeigen. Hochformat hilft oft. Bei mehreren Teilen zeigt der Zähler den Fortschritt.</p></dialog>
