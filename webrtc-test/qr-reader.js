@@ -1,5 +1,38 @@
 /* QR reader from Turnierstudio, local only. */
 const sum = a=>a.reduce((s,n)=>s+n,0);
+// Correct damaged codewords within the QR Reed–Solomon block's capacity.
+// A corrected block is accepted only if all syndromes are zero afterwards.
+function repairQRBlock(data,ecc){
+  const gf=window.TSQRSupport.math, word=data.concat(ecc), t=ecc.length;
+  if(word.some(v=>!Number.isInteger(v)))return null;
+  const mul=(a,b)=>a&&b?gf.gexp(gf.glog(a)+gf.glog(b)):0, div=(a,b)=>a?gf.gexp(gf.glog(a)-gf.glog(b)):0;
+  const evalPoly=(p,x)=>{let y=0;for(let v of p)y=mul(y,x)^v;return y};
+  const synd=()=>Array.from({length:t},(_,i)=>evalPoly(word,gf.gexp(i)));
+  let S=synd();if(S.every(v=>v===0))return data;
+  let C=[1],B=[1],L=0,m=1,b=1;
+  for(let n=0;n<t;n++){
+    let d=S[n];for(let i=1;i<=L;i++)d^=mul(C[i]||0,S[n-i]||0);
+    if(!d){m++;continue}
+    let T=C.slice(),q=div(d,b);while(C.length<B.length+m)C.push(0);
+    for(let i=0;i<B.length;i++)C[i+m]^=mul(q,B[i]);
+    if(2*L<=n){L=n+1-L;B=T;b=d;m=1}else m++;
+  }
+  if(!L||2*L>t||C.length>L+1&&C.slice(L+1).some(Boolean))return null;
+  let places=[],xs=[];for(let pos=0;pos<word.length;pos++){
+    let X=gf.gexp(word.length-1-pos),inv=div(1,X),loc=evalPoly(C.slice(0,L+1).reverse(),inv);
+    if(!loc){places.push(pos);xs.push(X)}
+  }
+  if(places.length!==L)return null;
+  // Solve the first L syndrome equations for the error magnitudes in GF(256).
+  const M=Array.from({length:L},(_,r)=>xs.map(x=>r?gf.gexp(gf.glog(x)*r):1).concat(S[r]));
+  for(let c=0;c<L;c++){
+    let pivot=c;while(pivot<L&&!M[pivot][c])pivot++;if(pivot===L)return null;
+    [M[c],M[pivot]]=[M[pivot],M[c]];let p=M[c][c];for(let j=c;j<=L;j++)M[c][j]=div(M[c][j],p);
+    for(let r=0;r<L;r++)if(r!==c&&M[r][c]){let q=M[r][c];for(let j=c;j<=L;j++)M[r][j]^=mul(q,M[c][j]);}
+  }
+  for(let i=0;i<L;i++)word[places[i]]^=M[i][L];
+  return synd().every(v=>v===0)?word.slice(0,data.length):null;
+}
 function decodeQRMatrixV5(mat){
  let n=mat.length,version=(n-17)/4;if(version<1||version>40||!Number.isInteger(version))return null;
  let {util,rs,poly}=window.TSQRSupport,bits=0,bits2=0;
@@ -12,7 +45,7 @@ function decodeQRMatrixV5(mat){
  for(let i=0;i<Math.max(...data.map(x=>x.length));i++)for(let d of data)if(i<d.length)d[i]=bytes[idx++];
  for(let i=0;i<Math.max(...ecc.map(x=>x.length));i++)for(let d of ecc)if(i<d.length)d[i]=bytes[idx++];
  if(idx>bytes.length)return null;
- for(let i=0;i<data.length;i++){let gen=util.getErrorCorrectPolynomial(ecc[i].length),mod=new poly(data[i],ecc[i].length).mod(gen);for(let j=0;j<ecc[i].length;j++){let v=j+mod.getLength()-ecc[i].length;if((v>=0?(mod.get(v)||0):0)!==ecc[i][j])return null}}
+ for(let i=0;i<data.length;i++){let gen=util.getErrorCorrectPolynomial(ecc[i].length),mod=new poly(data[i],ecc[i].length).mod(gen),ok=true;for(let j=0;j<ecc[i].length;j++){let v=j+mod.getLength()-ecc[i].length;if((v>=0?(mod.get(v)||0):0)!==ecc[i][j]){ok=false;break}}if(!ok){let corrected=repairQRBlock(data[i],ecc[i]);if(!corrected)return null;data[i]=corrected}}
  let raw=data.flat(),pos=0,read=b=>{if(pos+b>raw.length*8)throw Error('QR length');let val=0;while(b--){val=(val<<1)|((raw[pos>>3]>>(7-(pos&7)))&1);pos++}return val};
  try{if(read(4)!==4)return null;let len=read(version<10?8:16),out='';if(len>raw.length)return null;for(let i=0;i<len;i++)out+=String.fromCharCode(read(8));return out}catch{return null}
 }
@@ -25,6 +58,6 @@ function decodeQRImageV5(image){
  candidates=candidates.filter(c=>c.count>=2).sort((a,b)=>b.count-a.count).slice(0,14);let triples=[];
  for(let a of candidates)for(let b of candidates)for(let c of candidates){if(a===b||a===c||b===c)continue;let ux=b.x-a.x,uy=b.y-a.y,vx=c.x-a.x,vy=c.y-a.y,lu=Math.hypot(ux,uy),lv=Math.hypot(vx,vy),dot=Math.abs(ux*vx+uy*vy)/(lu*lv);if(ux*vy-uy*vx<=0||dot>.32||Math.abs(lu-lv)>Math.max(lu,lv)*.28)continue;let u=(a.u+b.u+c.u)/3,est=(lu+lv)/(2*u)+7,ver=Math.round((est-17)/4);if(ver<1||ver>40||Math.max(a.u,b.u,c.u)>Math.min(a.u,b.u,c.u)*1.6)continue;triples.push({a,b,c,ver,cost:dot+Math.abs(lu-lv)/Math.max(lu,lv)-.003*(a.count+b.count+c.count)})}
  triples.sort((a,b)=>a.cost-b.cost);
- for(let {a,b,c,ver} of triples.slice(0,12))for(let v of [ver,ver-1,ver+1]){if(v<1||v>40)continue;let n=17+4*v,ux=(b.x-a.x)/(n-7),uy=(b.y-a.y)/(n-7),vx=(c.x-a.x)/(n-7),vy=(c.y-a.y)/(n-7);for(let offset of [0,-.15,.15]){let mat=Array.from({length:n},(_,r)=>Array.from({length:n},(_,col)=>{let i=col-3+offset,j=r-3+offset;let x=a.x+i*ux+j*vx,y=a.y+i*uy+j*vy;return Boolean(black(Math.round(x),Math.round(y)))}));let out;try{out=decodeQRMatrixV5(mat)}catch{}if(out&&/^TSWQ1:/.test(out))return out}}
+ for(let {a,b,c,ver} of triples.slice(0,12))for(let v of [ver,ver-1,ver+1]){if(v<1||v>40)continue;let n=17+4*v,ux=(b.x-a.x)/(n-7),uy=(b.y-a.y)/(n-7),vx=(c.x-a.x)/(n-7),vy=(c.y-a.y)/(n-7);for(let offset of [0,-.15,.15]){let mat=Array.from({length:n},(_,r)=>Array.from({length:n},(_,col)=>{let i=col-3+offset,j=r-3+offset;let x=a.x+i*ux+j*vx,y=a.y+i*uy+j*vy;return Boolean(black(Math.round(x),Math.round(y)))}));let out;try{out=decodeQRMatrixV5(mat)}catch{}if(out&&/^TSWQ[12]:/.test(out))return out}}
  return null
 }

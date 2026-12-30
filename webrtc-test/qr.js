@@ -1254,4 +1254,4 @@ QRCode.createBytes = function(buffer, rsBlocks) {
 module.exports = QRCode;
 
 };
-function load(id){id=id.replace(/^\.\//,'');if(cache[id])return cache[id].exports;var m={exports:{}};cache[id]=m;modules[id](m,m.exports,load);return m.exports;}window.TSQRSupport={util:load('QRUtil'),rs:load('QRRSBlock'),poly:load('QRPolynomial')};return load('index');})();
+function load(id){id=id.replace(/^\.\//,'');if(cache[id])return cache[id].exports;var m={exports:{}};cache[id]=m;modules[id](m,m.exports,load);return m.exports;}window.TSQRSupport={util:load('QRUtil'),rs:load('QRRSBlock'),poly:load('QRPolynomial'),math:load('QRMath')};return load('index');})();
