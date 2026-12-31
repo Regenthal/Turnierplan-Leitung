@@ -1,5 +1,5 @@
-const CACHE='turnierstudio-webrtc-test-03:'+self.registration.scope;
-const ASSETS=['./index.html','./style.css?v=03','./app.js?v=03','./qr.js?v=03','./qr-reader.js?v=03','./logo.png','./manifest.webmanifest?v=03'];
+const CACHE='turnierstudio-webrtc-test-04:'+self.registration.scope;
+const ASSETS=['./index.html','./style.css?v=04','./app.js?v=04','./qr.js?v=04','./qr-reader.js?v=04','./logo.png','./manifest.webmanifest?v=04'];
 const SCOPE=self.registration.scope, URLS=new Set(ASSETS.map(a=>new URL(a,SCOPE).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(new URL(a,SCOPE),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));

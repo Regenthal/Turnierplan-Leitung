@@ -5,3 +5,13 @@
 #fieldGrid>div{display:grid;gap:4px;padding:12px;background:var(--back);border-radius:12px}
 #fieldGrid span{font-size:.92rem;font-weight:600}#fieldGrid button{margin-top:5px}
 #fieldList{margin:12px 0}#addField{width:100%}
+
+.statusline{flex-wrap:wrap}.statusline h3{margin:0}
+#logFilter{font:inherit;background:white;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px}
+#quick,#recover{margin:4px 5px 10px 0}
+#fieldGrid>div{align-content:start}
+#fieldGrid>div button{align-self:end}
+.stats>div{min-width:0;overflow-wrap:anywhere}
+#diagnostics>summary{font-size:1.04rem}
+.dialogtop{position:sticky;top:0;background:white;z-index:2;padding:4px 0}
+#pairing,#status{scroll-margin:10px}
